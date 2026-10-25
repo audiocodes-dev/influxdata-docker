@@ -2,12 +2,18 @@ FROM alpine:3.24 AS bin
 RUN apk add --no-cache \
       binutils \
       curl
-RUN curl -L https://dl.influxdata.com/influxdb/releases/influxdb2-client-2.8.0-linux-amd64.tar.gz \
+ARG TARGETARCH
+RUN curl -fL https://dl.influxdata.com/influxdb/releases/influxdb2-client-2.8.0-linux-${TARGETARCH}.tar.gz \
     | tar xz ./influx && \
     strip -o /usr/local/bin/influx influx && \
     rm -f influx
 # https://github.com/influxdata/influxdb/pull/27296
-RUN curl -L -o influxd https://output.circle-artifacts.com/output/job/d78deeda-8b5a-448b-a86e-4c1b5ce6fcef/artifacts/0/bin/influxd_linux_amd64/influxd && \
+RUN case "$TARGETARCH" in \
+      amd64) job=c34204fd-874f-4c17-a98c-fe3cb493529c ;; \
+      arm64) job=1d760760-ff02-4de6-b87d-e0b96ae4398a ;; \
+      *) echo 'Unsupported architecture' && exit 1 ;; \
+    esac && \
+    curl -fL -o influxd https://output.circle-artifacts.com/output/job/$job/artifacts/0/bin/influxd_linux_${TARGETARCH}/influxd && \
     strip -o /usr/local/bin/influxd influxd && \
     rm -f influxd
 
@@ -27,7 +33,8 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
     rm -rf /var/lib/apt/lists/*
 
 # Install dasel for configuration parsing
-RUN curl -fL "https://github.com/orgads/dasel/releases/download/v2.8.1-ac-4/dasel_linux_amd64.gz" | gzip -d > /usr/local/bin/dasel && \
+ARG TARGETARCH
+RUN curl -fL "https://github.com/orgads/dasel/releases/download/v2.8.1-ac-4/dasel_linux_${TARGETARCH}.gz" | gzip -d > /usr/local/bin/dasel && \
     chmod +x /usr/local/bin/dasel && \
     dasel --version
 
@@ -41,7 +48,7 @@ RUN case "$(dpkg --print-architecture)" in \
       *arm64) arch=arm64 ;; \
       *) echo 'Unsupported architecture' && exit 1 ;; \
     esac && \
-    curl -fLo /usr/local/bin/gosu     "https://github.com/orgads/gosu/releases/download/$GOSU_VER/gosu-${arch}" && \
+    curl -fLo /usr/local/bin/gosu "https://github.com/orgads/gosu/releases/download/$GOSU_VER/gosu-${arch}" && \
     chmod +x /usr/local/bin/gosu && \
     gosu --version && \
     gosu nobody true
