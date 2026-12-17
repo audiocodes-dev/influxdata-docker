@@ -34,7 +34,7 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
 
 # Install dasel for configuration parsing
 ARG TARGETARCH
-RUN curl -fL "https://github.com/orgads/dasel/releases/download/v2.8.1-ac-4/dasel_linux_${TARGETARCH}.gz" | gzip -d > /usr/local/bin/dasel && \
+RUN curl -fL "https://github.com/audiocodes-dev/dasel/releases/download/v2.8.1-ac-4/dasel_linux_${TARGETARCH}.gz" | gzip -d > /usr/local/bin/dasel && \
     chmod +x /usr/local/bin/dasel && \
     dasel --version
 
@@ -48,7 +48,7 @@ RUN case "$(dpkg --print-architecture)" in \
       *arm64) arch=arm64 ;; \
       *) echo 'Unsupported architecture' && exit 1 ;; \
     esac && \
-    curl -fLo /usr/local/bin/gosu "https://github.com/orgads/gosu/releases/download/$GOSU_VER/gosu-${arch}" && \
+    curl -fLo /usr/local/bin/gosu "https://github.com/audiocodes-dev/gosu/releases/download/$GOSU_VER/gosu-${arch}" && \
     chmod +x /usr/local/bin/gosu && \
     gosu --version && \
     gosu nobody true

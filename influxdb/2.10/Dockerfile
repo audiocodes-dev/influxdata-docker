@@ -16,7 +16,7 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
 # Install dasel for configuration parsing
 ARG TARGETARCH
 ENV DASEL_VERSION=3.12.1
-RUN curl -fL "https://github.com/orgads/dasel/releases/download/v${DASEL_VERSION}-ac/dasel_linux_${TARGETARCH}.gz" | gzip -d > /usr/local/bin/dasel && \
+RUN curl -fL "https://github.com/audiocodes-dev/dasel/releases/download/v${DASEL_VERSION}-ac/dasel_linux_${TARGETARCH}.gz" | gzip -d > /usr/local/bin/dasel && \
     chmod +x /usr/local/bin/dasel && \
     dasel version
 
@@ -25,13 +25,13 @@ RUN groupadd -r influxdb --gid=1000 && \
 
 # Install the influxd server
 ENV INFLUXDB_VERSION=2.10.3
-RUN curl -fL "https://github.com/orgads/influxdb/releases/download/v${INFLUXDB_VERSION}-ac/influxd_linux_${TARGETARCH}.xz" | xz -d > /usr/local/bin/influxd && \
+RUN curl -fL "https://github.com/audiocodes-dev/influxdb/releases/download/v${INFLUXDB_VERSION}-ac/influxd_linux_${TARGETARCH}.xz" | xz -d > /usr/local/bin/influxd && \
     chmod +x /usr/local/bin/influxd && \
     influxd version
 
 # Install the influx CLI
 ENV INFLUX_CLI_VERSION=2.9.1
-RUN curl -fLo /usr/local/bin/influx "https://github.com/orgads/influx-cli/releases/download/v${INFLUX_CLI_VERSION}-ac/influx_linux_${TARGETARCH}" && \
+RUN curl -fLo /usr/local/bin/influx "https://github.com/audiocodes-dev/influx-cli/releases/download/v${INFLUX_CLI_VERSION}-ac/influx_linux_${TARGETARCH}" && \
     chmod +x /usr/local/bin/influx && \
     influx version
 

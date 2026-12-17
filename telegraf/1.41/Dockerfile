@@ -28,7 +28,7 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" && \
     dpkg -i telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb && \
     rm -f telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb* && \
     # Patched binary (vulnerable deps updated), amd64/arm64 only
-    wget --no-verbose -O - https://github.com/orgads/telegraf/releases/download/v${TELEGRAF_VERSION}-ac/telegraf_linux_${ARCH}.xz | xz -d > /usr/bin/telegraf && \
+    wget --no-verbose -O - https://github.com/audiocodes-dev/telegraf/releases/download/v${TELEGRAF_VERSION}-ac/telegraf_linux_${ARCH}.xz | xz -d > /usr/bin/telegraf && \
     chmod +x /usr/bin/telegraf && \
     telegraf version
 

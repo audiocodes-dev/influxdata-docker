@@ -21,7 +21,7 @@ RUN apk add --no-cache \
     update-ca-certificates
 
 # Install dasel for configuration parsing
-RUN curl -fL "https://github.com/orgads/dasel/releases/download/v2.8.1-ac-3/dasel_linux_amd64.gz" | gzip -d > /usr/local/bin/dasel && \
+RUN curl -fL "https://github.com/audiocodes-dev/dasel/releases/download/v2.8.1-ac-3/dasel_linux_amd64.gz" | gzip -d > /usr/local/bin/dasel && \
     chmod +x /usr/local/bin/dasel && \
     dasel --version
 
