@@ -1,7 +1,7 @@
 FROM buildpack-deps:trixie-curl
 
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends iputils-ping snmp procps lm-sensors libcap2-bin tini && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends iputils-ping snmp procps lm-sensors libcap2-bin tini xz-utils && \
     rm -rf /var/lib/apt/lists/*
 
 RUN set -ex && \
@@ -10,7 +10,7 @@ RUN set -ex && \
     for key in \
         24C975CBA61A024EE1B631787C3D57159FC2F927 ; \
     do \
-        gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys "$key" ; \
+        gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys "$key" ; \
     done
 
 ENV TELEGRAF_VERSION 1.41.0
@@ -26,7 +26,11 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" && \
     wget --no-verbose https://dl.influxdata.com/telegraf/releases/telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb && \
     gpg --batch --verify telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb.asc telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb && \
     dpkg -i telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb && \
-    rm -f telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb*
+    rm -f telegraf_${TELEGRAF_VERSION}-1_${ARCH}.deb* && \
+    # Patched binary (vulnerable deps updated), amd64/arm64 only
+    wget --no-verbose -O - https://github.com/orgads/telegraf/releases/download/v${TELEGRAF_VERSION}-ac/telegraf_linux_${ARCH}.xz | xz -d > /usr/bin/telegraf && \
+    chmod +x /usr/bin/telegraf && \
+    telegraf version
 
 EXPOSE 8125/udp 8092/udp 8094
 
